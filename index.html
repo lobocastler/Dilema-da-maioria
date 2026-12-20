@@ -1,0 +1,50 @@
+&lt;!DOCTYPE html&gt;
+&lt;html lang="pt-BR"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Dilema da Maioria&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="container"&gt;
+    &lt;header&gt;
+      &lt;h1&gt;Dilema da Maioria&lt;/h1&gt;
+      &lt;p&gt;Tente adivinhar o que a maioria das pessoas escolheria!&lt;/p&gt;
+    &lt;/header&gt;
+
+    &lt;div id="game-screen" class="card"&gt;
+      &lt;div class="score-board"&gt;
+        &lt;span&gt;Pontuação: &lt;strong id="score"&gt;0&lt;/strong&gt;&lt;/span&gt;
+        &lt;span&gt;Rodada: &lt;strong id="round"&gt;1&lt;/strong&gt;/10&lt;/span&gt;
+      &lt;/div&gt;
+      
+      &lt;div class="question-container"&gt;
+        &lt;h2 id="question-text"&gt;Carregando pergunta...&lt;/h2&gt;
+      &lt;/div&gt;
+
+      &lt;div class="options-container"&gt;
+        &lt;button id="option-a" class="btn option-btn" onclick="app.makeChoice('A')"&gt;
+          &lt;span id="text-a"&gt;Opção A&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;button id="option-b" class="btn option-btn" onclick="app.makeChoice('B')"&gt;
+          &lt;span id="text-b"&gt;Opção B&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;div id="result-feedback" class="feedback hidden"&gt;
+        &lt;p id="feedback-text"&gt;&lt;/p&gt;
+        &lt;button id="next-btn" class="btn primary-btn" onclick="app.nextRound()"&gt;Próxima Pergunta&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div id="game-over-screen" class="card hidden"&gt;
+      &lt;h2&gt;Fim de Jogo!&lt;/h2&gt;
+      &lt;p&gt;Sua pontuação final: &lt;span id="final-score"&gt;0&lt;/span&gt;&lt;/p&gt;
+      &lt;button class="btn primary-btn" onclick="app.restartGame()"&gt;Jogar Novamente&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
