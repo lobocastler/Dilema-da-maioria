@@ -1,50 +1,1114 @@
-&lt;!DOCTYPE html&gt;
-&lt;html lang="pt-BR"&gt;
-&lt;head&gt;
-  &lt;meta charset="UTF-8"&gt;
-  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
-  &lt;title&gt;Dilema da Maioria&lt;/title&gt;
-  &lt;link rel="stylesheet" href="style.css"&gt;
-&lt;/head&gt;
-&lt;body&gt;
-  &lt;div class="container"&gt;
-    &lt;header&gt;
-      &lt;h1&gt;Dilema da Maioria&lt;/h1&gt;
-      &lt;p&gt;Tente adivinhar o que a maioria das pessoas escolheria!&lt;/p&gt;
-    &lt;/header&gt;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dilema da Maioria</title>
+  <meta name="description" content="Será que você pensa igual à maioria? Vote em dilemas absurdos e desafie seus amigos!">
+  <meta property="og:title" content="Dilema da Maioria">
+  <meta property="og:description" content="Vote em dilemas fora da caixa e descubra se você está com a maioria ou no time do caos!">
+  <style>
+    :root {
+      --bg-1: #FFF7ED;
+      --bg-2: #F3E8FF;
+      --bg-3: #E0F2FE;
+      --card: #FFFFFF;
+      --text: #2E2640;
+      --muted: #6E6580;
+      --a-bg: #FFF1F5;
+      --a-border: #F9A8D4;
+      --a-fill: #FBCFE8;
+      --a-strong: #9D174D;
+      --b-bg: #F0F9FF;
+      --b-border: #93C5FD;
+      --b-fill: #BFDBFE;
+      --b-strong: #1E40AF;
+      --mint-bg: #ECFDF5;
+      --mint-border: #6EE7B7;
+      --mint-text: #065F46;
+      --peach-bg: #FFF7ED;
+      --peach-border: #FDBA74;
+      --peach-text: #9A3412;
+      --lav: #8B5CF6;
+      --lav-dark: #7C3AED;
+    }
 
-    &lt;div id="game-screen" class="card"&gt;
-      &lt;div class="score-board"&gt;
-        &lt;span&gt;Pontuação: &lt;strong id="score"&gt;0&lt;/strong&gt;&lt;/span&gt;
-        &lt;span&gt;Rodada: &lt;strong id="round"&gt;1&lt;/strong&gt;/10&lt;/span&gt;
-      &lt;/div&gt;
-      
-      &lt;div class="question-container"&gt;
-        &lt;h2 id="question-text"&gt;Carregando pergunta...&lt;/h2&gt;
-      &lt;/div&gt;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-      &lt;div class="options-container"&gt;
-        &lt;button id="option-a" class="btn option-btn" onclick="app.makeChoice('A')"&gt;
-          &lt;span id="text-a"&gt;Opção A&lt;/span&gt;
-        &lt;/button&gt;
-        &lt;button id="option-b" class="btn option-btn" onclick="app.makeChoice('B')"&gt;
-          &lt;span id="text-b"&gt;Opção B&lt;/span&gt;
-        &lt;/button&gt;
-      &lt;/div&gt;
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
 
-      &lt;div id="result-feedback" class="feedback hidden"&gt;
-        &lt;p id="feedback-text"&gt;&lt;/p&gt;
-        &lt;button id="next-btn" class="btn primary-btn" onclick="app.nextRound()"&gt;Próxima Pergunta&lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
+    .app {
+      width: 100%;
+      max-width: 460px;
+    }
 
-    &lt;div id="game-over-screen" class="card hidden"&gt;
-      &lt;h2&gt;Fim de Jogo!&lt;/h2&gt;
-      &lt;p&gt;Sua pontuação final: &lt;span id="final-score"&gt;0&lt;/span&gt;&lt;/p&gt;
-      &lt;button class="btn primary-btn" onclick="app.restartGame()"&gt;Jogar Novamente&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
 
-  &lt;script src="script.js"&gt;&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+    .badge {
+      display: inline-block;
+      background: #EDE9FE;
+      color: var(--lav-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .header p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid #F1E8FF;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 18px 42px rgba(139, 92, 246, 0.13);
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #F8F5FF;
+      color: var(--text);
+      border: 1px solid #EAE2FF;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .pill.streak {
+      background: #FFF7ED;
+      border-color: #FED7AA;
+      color: #9A3412;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #F3EFFE;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #F9A8D4, #C4B5FD, #93C5FD);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .question-box {
+      background: linear-gradient(135deg, #FAF5FF, #FFF7ED);
+      border: 1.5px solid #EFE6FF;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .question-box .q-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--lav-dark);
+      margin-bottom: 6px;
+    }
+
+    .question-box h2 {
+      font-size: 1.25rem;
+      line-height: 1.35;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-btn {
+      position: relative;
+      width: 100%;
+      min-height: 78px;
+      border-radius: 18px;
+      border: 2px solid transparent;
+      padding: 16px;
+      cursor: pointer;
+      overflow: hidden;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(46, 38, 64, 0.08);
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-a {
+      background: var(--a-bg);
+      border-color: var(--a-border);
+      color: var(--a-strong);
+    }
+
+    .opt-b {
+      background: var(--b-bg);
+      border-color: var(--b-border);
+      color: var(--b-strong);
+    }
+
+    .opt-btn.selected {
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.35);
+      border-color: var(--lav);
+    }
+
+    .opt-btn.dimmed {
+      opacity: 0.78;
+    }
+
+    .opt-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      z-index: 0;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .opt-a .opt-fill {
+      background: var(--a-fill);
+    }
+
+    .opt-b .opt-fill {
+      background: var(--b-fill);
+    }
+
+    .opt-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .opt-emoji {
+      font-size: 1.55rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .opt-label {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .opt-meta {
+      text-align: right;
+      flex-shrink: 0;
+      min-width: 56px;
+    }
+
+    .opt-pct {
+      display: block;
+      font-size: 1.2rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .opt-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1.5px solid transparent;
+      text-align: center;
+      animation: popIn 0.25s ease;
+    }
+
+    .feedback.win {
+      background: var(--mint-bg);
+      border-color: var(--mint-border);
+      color: var(--mint-text);
+    }
+
+    .feedback.rebel {
+      background: var(--peach-bg);
+      border-color: var(--peach-border);
+      color: var(--peach-text);
+    }
+
+    .feedback strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .feedback span {
+      font-size: 0.86rem;
+      opacity: 0.92;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:hover {
+      filter: brightness(0.97);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-next {
+      margin-top: 14px;
+      background: #A7F3D0;
+      color: #064E3B;
+      border: 1.5px solid #6EE7B7;
+    }
+
+    .btn-share {
+      background: #DDD6FE;
+      color: #4C1D95;
+      border: 1.5px solid #C4B5FD;
+    }
+
+    .btn-download {
+      background: #BFDBFE;
+      color: #1E3A8A;
+      border: 1.5px solid #93C5FD;
+    }
+
+    .btn-copy {
+      background: #FDE68A;
+      color: #78350F;
+      border: 1.5px solid #FCD34D;
+    }
+
+    .btn-restart {
+      background: #F3EFFE;
+      color: var(--text);
+      border: 1.5px solid #DDD6FE;
+    }
+
+    .footnote {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .result-head {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .result-head h2 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .result-head p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .card-preview-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 16px;
+    }
+
+    #share-canvas {
+      width: 230px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 18px;
+      border: 2px solid #EFE6FF;
+      box-shadow: 0 12px 28px rgba(46, 38, 64, 0.14);
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2E2640;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="badge">⚡ Edição Caótica</div>
+      <h1>Dilema da Maioria</h1>
+      <p>Vote no que você faria e tente prever a maioria!</p>
+    </header>
+
+    <section id="game-screen" class="card" aria-live="polite">
+      <div class="hud">
+        <span class="pill">Rodada <span id="round-now">1</span>/<span id="round-total">12</span></span>
+        <span class="pill">🏆 <span id="score">0</span> pts</span>
+        <span class="pill streak">🔥 <span id="streak">0</span></span>
+      </div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="question-box">
+        <div class="q-kicker">O que a maioria escolhe?</div>
+        <h2 id="question-text">Carregando dilema...</h2>
+      </div>
+
+      <div class="options">
+        <button type="button" id="opt-a" class="opt-btn opt-a">
+          <span class="opt-fill" id="fill-a"></span>
+          <span class="opt-content">
+            <span class="opt-left">
+              <span class="opt-emoji" id="emoji-a"></span>
+              <span class="opt-label" id="label-a"></span>
+            </span>
+            <span class="opt-meta">
+              <span class="opt-pct" id="pct-a"></span>
+              <span class="opt-tag hidden" id="tag-a"></span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" id="opt-b" class="opt-btn opt-b">
+          <span class="opt-fill" id="fill-b"></span>
+          <span class="opt-content">
+            <span class="opt-left">
+              <span class="opt-emoji" id="emoji-b"></span>
+              <span class="opt-label" id="label-b"></span>
+            </span>
+            <span class="opt-meta">
+              <span class="opt-pct" id="pct-b"></span>
+              <span class="opt-tag hidden" id="tag-b"></span>
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <div id="feedback" class="feedback hidden">
+        <strong id="feedback-title"></strong>
+        <span id="feedback-sub"></span>
+      </div>
+
+      <button type="button" id="next-btn" class="btn btn-next hidden">Próximo dilema →</button>
+      <p class="footnote">Votos base simulados nesta versão · desafie seus amigos!</p>
+    </section>
+
+    <section id="result-screen" class="card hidden" aria-live="polite">
+      <div class="result-head">
+        <h2 id="result-title">Seu Card para Stories/Reels</h2>
+        <p id="result-subtitle"></p>
+      </div>
+
+      <div class="card-preview-wrap">
+        <canvas id="share-canvas" width="1080" height="1920"></canvas>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="share-btn" class="btn btn-share">📲 Compartilhar Card</button>
+        <button type="button" id="download-btn" class="btn btn-download">💾 Baixar Imagem (9:16)</button>
+        <button type="button" id="copy-btn" class="btn btn-copy">📋 Copiar Texto (WhatsApp)</button>
+        <button type="button" id="restart-btn" class="btn btn-restart">🔄 Jogar Novamente</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (function () {
+      const GAME_URL = "https://lobocastler.github.io/Dilema-da-maioria/";
+      const GAME_SHORT_URL = "lobocastler.github.io/Dilema-da-maioria";
+
+      const DILEMMAS = [
+        {
+          question: "Você preferiria nunca mais usar redes sociais ou nunca mais ver séries e filmes?",
+          emojiA: "🚫",
+          labelA: "Adeus redes sociais",
+          baseA: 1428,
+          emojiB: "🎬",
+          labelB: "Adeus séries e filmes",
+          baseB: 672
+        },
+        {
+          question: "Qual maldição diária você aguenta melhor?",
+          emojiA: "🟢",
+          labelA: "Mão de gosma que gruda em tudo",
+          baseA: 820,
+          emojiB: "🗣️",
+          labelB: "Acordar com um sotaque aleatório todo dia",
+          baseB: 1180
+        },
+        {
+          question: "Qual exposição pública seria menos pior?",
+          emojiA: "🐦",
+          labelA: "Pombos fofoqueiros contando seus segredos",
+          baseA: 777,
+          emojiB: "🚨",
+          labelB: "Alarme pessoal tocando toda vez que você mente",
+          baseB: 1323
+        },
+        {
+          question: "Se tivesse que conviver com um incômodo eterno...",
+          emojiA: "🧦",
+          labelA: "Meias sempre úmidas",
+          baseA: 828,
+          emojiB: "🪈",
+          labelB: "Nariz fazendo som de apito ao respirar",
+          baseB: 972
+        },
+        {
+          question: "Qual bicho de estimação absurdo você adotaria?",
+          emojiA: "🐴",
+          labelA: "Um cavalo no seu apartamento",
+          baseA: 638,
+          emojiB: "🦖",
+          labelB: "Um T-Rex de companhia que só come pizza",
+          baseB: 1562
+        },
+        {
+          question: "Como você prefere se comunicar e andar na rua para sempre?",
+          emojiA: "🎤",
+          labelA: "Cantar em vez de falar",
+          baseA: 1008,
+          emojiB: "🕺",
+          labelB: "Dançar para se locomover",
+          baseB: 792
+        },
+        {
+          question: "Você ganha um controle remoto da vida. Qual botão escolhe?",
+          emojiA: "⏩",
+          labelA: "Avançar rápido",
+          baseA: 506,
+          emojiB: "⏸️",
+          labelB: "Pausar o tempo",
+          baseB: 1794
+        },
+        {
+          question: "Qual poder com defeito de fábrica você aceita?",
+          emojiA: "🧠",
+          labelA: "Ler mentes sem poder desligar",
+          baseA: 684,
+          emojiB: "👻",
+          labelB: "Ficar invisível só quando ninguém olha",
+          baseB: 1216
+        },
+        {
+          question: "Cardápio único pelo resto da vida:",
+          emojiA: "🍰",
+          labelA: "Apenas comida doce",
+          baseA: 594,
+          emojiB: "🍕",
+          labelB: "Apenas comida salgada",
+          baseB: 1606
+        },
+        {
+          question: "Qual superconforto climático você escolhe?",
+          emojiA: "❄️",
+          labelA: "Nunca mais sentir frio",
+          baseA: 722,
+          emojiB: "🔥",
+          labelB: "Nunca mais sentir calor",
+          baseB: 1178
+        },
+        {
+          question: "Qual habilidade social você prefere desbloquear?",
+          emojiA: "🐾",
+          labelA: "Falar com animais (mas eles te julgam)",
+          baseA: 1102,
+          emojiB: "🌍",
+          labelB: "Falar todas as línguas humanas",
+          baseB: 798
+        },
+        {
+          question: "Para fugir do trânsito, qual upgrade você escolhe?",
+          emojiA: "🐒",
+          labelA: "Braços elásticos de macaco",
+          baseA: 660,
+          emojiB: "🦵",
+          labelB: "Pernas de mola bem barulhentas",
+          baseB: 1340
+        }
+      ];
+
+      const els = {
+        gameScreen: document.getElementById("game-screen"),
+        resultScreen: document.getElementById("result-screen"),
+        roundNow: document.getElementById("round-now"),
+        roundTotal: document.getElementById("round-total"),
+        score: document.getElementById("score"),
+        streak: document.getElementById("streak"),
+        progressFill: document.getElementById("progress-fill"),
+        questionText: document.getElementById("question-text"),
+        optA: document.getElementById("opt-a"),
+        optB: document.getElementById("opt-b"),
+        fillA: document.getElementById("fill-a"),
+        fillB: document.getElementById("fill-b"),
+        emojiA: document.getElementById("emoji-a"),
+        emojiB: document.getElementById("emoji-b"),
+        labelA: document.getElementById("label-a"),
+        labelB: document.getElementById("label-b"),
+        pctA: document.getElementById("pct-a"),
+        pctB: document.getElementById("pct-b"),
+        tagA: document.getElementById("tag-a"),
+        tagB: document.getElementById("tag-b"),
+        feedback: document.getElementById("feedback"),
+        feedbackTitle: document.getElementById("feedback-title"),
+        feedbackSub: document.getElementById("feedback-sub"),
+        nextBtn: document.getElementById("next-btn"),
+        resultTitle: document.getElementById("result-title"),
+        resultSubtitle: document.getElementById("result-subtitle"),
+        canvas: document.getElementById("share-canvas"),
+        shareBtn: document.getElementById("share-btn"),
+        downloadBtn: document.getElementById("download-btn"),
+        copyBtn: document.getElementById("copy-btn"),
+        restartBtn: document.getElementById("restart-btn"),
+        toast: document.getElementById("toast")
+      };
+
+      let deck = [];
+      let index = 0;
+      let score = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let majorityHits = 0;
+      let locked = false;
+      let highlightVote = null;
+      let toastTimer = null;
+
+      function shuffle(items) {
+        const copy = items.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove("show");
+        }, 2300);
+      }
+
+      function startGame() {
+        deck = shuffle(DILEMMAS);
+        index = 0;
+        score = 0;
+        streak = 0;
+        bestStreak = 0;
+        majorityHits = 0;
+        highlightVote = null;
+        els.roundTotal.textContent = deck.length;
+        els.score.textContent = "0";
+        els.streak.textContent = "0";
+        els.resultScreen.classList.add("hidden");
+        els.gameScreen.classList.remove("hidden");
+        loadRound();
+      }
+
+      function loadRound() {
+        locked = false;
+        const d = deck[index];
+
+        els.roundNow.textContent = index + 1;
+        els.progressFill.style.width = ((index / deck.length) * 100) + "%";
+        els.questionText.textContent = d.question;
+
+        els.emojiA.textContent = d.emojiA;
+        els.labelA.textContent = d.labelA;
+        els.emojiB.textContent = d.emojiB;
+        els.labelB.textContent = d.labelB;
+
+        [els.optA, els.optB].forEach((btn) => {
+          btn.disabled = false;
+          btn.classList.remove("selected", "dimmed");
+        });
+
+        [els.fillA, els.fillB].forEach((fill) => {
+          fill.style.transition = "none";
+          fill.style.width = "0%";
+        });
+
+        els.pctA.textContent = "";
+        els.pctB.textContent = "";
+        els.tagA.textContent = "";
+        els.tagB.textContent = "";
+        els.tagA.classList.add("hidden");
+        els.tagB.classList.add("hidden");
+        els.feedback.classList.add("hidden");
+        els.feedback.classList.remove("win", "rebel");
+        els.nextBtn.classList.add("hidden");
+        els.nextBtn.textContent = index === deck.length - 1 ? "Ver meu card final ✨" : "Próximo dilema →";
+      }
+
+      function vote(choice) {
+        if (locked) return;
+        locked = true;
+
+        const d = deck[index];
+        const votesA = d.baseA + (choice === "A" ? 1 : 0);
+        const votesB = d.baseB + (choice === "B" ? 1 : 0);
+        const total = votesA + votesB;
+        const pctA = Math.round((votesA / total) * 100);
+        const pctB = 100 - pctA;
+        const majority = votesA >= votesB ? "A" : "B";
+        const hit = choice === majority;
+
+        const chosenPct = choice === "A" ? pctA : pctB;
+        const chosenLabel = choice === "A" ? d.labelA : d.labelB;
+        if (!highlightVote || Math.abs(chosenPct - 50) > Math.abs(highlightVote.pct - 50)) {
+          highlightVote = {
+            label: chosenLabel,
+            pct: chosenPct,
+            hit
+          };
+        }
+
+        els.optA.disabled = true;
+        els.optB.disabled = true;
+
+        els.optA.classList.toggle("selected", choice === "A");
+        els.optB.classList.toggle("selected", choice === "B");
+        els.optA.classList.toggle("dimmed", choice !== "A");
+        els.optB.classList.toggle("dimmed", choice !== "B");
+
+        void els.fillA.offsetWidth;
+        els.fillA.style.transition = "";
+        els.fillB.style.transition = "";
+        els.fillA.style.width = pctA + "%";
+        els.fillB.style.width = pctB + "%";
+
+        els.pctA.textContent = pctA + "%";
+        els.pctB.textContent = pctB + "%";
+
+        els.tagA.textContent = majority === "A" ? (choice === "A" ? "Você · Maioria" : "Maioria") : (choice === "A" ? "Sua escolha" : "");
+        els.tagB.textContent = majority === "B" ? (choice === "B" ? "Você · Maioria" : "Maioria") : (choice === "B" ? "Sua escolha" : "");
+        if (els.tagA.textContent) els.tagA.classList.remove("hidden");
+        if (els.tagB.textContent) els.tagB.classList.remove("hidden");
+
+        if (hit) {
+          majorityHits++;
+          streak++;
+          if (streak > bestStreak) bestStreak = streak;
+          const bonus = streak >= 3 ? 5 : 0;
+          score += 10 + bonus;
+          els.feedback.classList.add("win");
+          els.feedbackTitle.textContent = bonus
+            ? `🎉 Na maioria! +10 pts (+${bonus} bônus de sequência)`
+            : "🎉 Você acertou a maioria! +10 pts";
+        } else {
+          streak = 0;
+          els.feedback.classList.add("rebel");
+          els.feedbackTitle.textContent = "😎 Time rebelde! Você ficou na minoria";
+        }
+
+        els.feedbackSub.textContent = `${total.toLocaleString("pt-BR")} votos · Sua opção teve ${chosenPct}%`;
+        els.score.textContent = score;
+        els.streak.textContent = streak;
+        els.progressFill.style.width = (((index + 1) / deck.length) * 100) + "%";
+        els.feedback.classList.remove("hidden");
+        els.nextBtn.classList.remove("hidden");
+      }
+
+      function getProfile(pct) {
+        if (pct >= 85) {
+          return {
+            emoji: "🧠",
+            title: "Mente da Galera",
+            desc: "Você lê o pensamento coletivo com precisão assustadora."
+          };
+        }
+        if (pct >= 60) {
+          return {
+            emoji: "✨",
+            title: "Sintonia Fina",
+            desc: "Entende bem a maioria, mas ainda guarda um lado imprevisível."
+          };
+        }
+        if (pct >= 35) {
+          return {
+            emoji: "🎭",
+            title: "Agente Imprevisível",
+            desc: "Metade racional, metade puro caos. Ninguém te decifra."
+          };
+        }
+        return {
+          emoji: "🦄",
+          title: "Caos Puro",
+          desc: "Minoria raiz! Você escolhe o caminho que ninguém esperava."
+        };
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(" ");
+        let line = "";
+        let curY = y;
+        for (let i = 0; i < words.length; i++) {
+          const test = line ? line + " " + words[i] : words[i];
+          if (ctx.measureText(test).width > maxWidth && i > 0) {
+            ctx.fillText(line, x, curY);
+            line = words[i];
+            curY += lineHeight;
+          } else {
+            line = test;
+          }
+        }
+        if (line) ctx.fillText(line, x, curY);
+        return curY;
+      }
+
+      function renderCard(profile, alignPct) {
+        const canvas = els.canvas;
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width;
+        const H = canvas.height;
+
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#FFF7ED");
+        bg.addColorStop(0.5, "#F3E8FF");
+        bg.addColorStop(1, "#E0F2FE");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "rgba(249, 168, 212, 0.35)";
+        ctx.beginPath();
+        ctx.arc(170, 250, 220, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(147, 197, 253, 0.35)";
+        ctx.beginPath();
+        ctx.arc(920, 1680, 260, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(110, 231, 183, 0.28)";
+        ctx.beginPath();
+        ctx.arc(930, 410, 150, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.shadowColor = "rgba(139, 92, 246, 0.16)";
+        ctx.shadowBlur = 44;
+        ctx.shadowOffsetY = 22;
+        ctx.fillStyle = "#FFFFFF";
+        drawRoundRect(ctx, 84, 210, 912, 1460, 64);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#EDE9FE";
+        drawRoundRect(ctx, 290, 290, 500, 76, 38);
+        ctx.fill();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#6D28D9";
+        ctx.font = "800 32px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText("⚡ DILEMA DA MAIORIA", W / 2, 340);
+
+        ctx.font = "150px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+        ctx.fillText(profile.emoji, W / 2, 540);
+
+        ctx.fillStyle = "#2E2640";
+        ctx.font = "900 72px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText(profile.title, W / 2, 650);
+
+        ctx.fillStyle = "#6E6580";
+        ctx.font = "500 38px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        wrapText(ctx, profile.desc, W / 2, 725, 740, 52);
+
+        ctx.fillStyle = "#FFF1F5";
+        drawRoundRect(ctx, 160, 860, 760, 250, 42);
+        ctx.fill();
+        ctx.strokeStyle = "#F9A8D4";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#9D174D";
+        ctx.font = "900 132px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText(alignPct + "%", W / 2, 1005);
+
+        ctx.fillStyle = "#831843";
+        ctx.font = "700 34px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText(`alinhado com a maioria (${majorityHits}/${deck.length})`, W / 2, 1068);
+
+        ctx.fillStyle = "#F0F9FF";
+        drawRoundRect(ctx, 160, 1148, 362, 168, 34);
+        ctx.fill();
+        ctx.fillStyle = "#1E40AF";
+        ctx.font = "900 64px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText(String(score), 341, 1230);
+        ctx.fillStyle = "#1E3A8A";
+        ctx.font = "700 30px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText("PONTOS", 341, 1280);
+
+        ctx.fillStyle = "#ECFDF5";
+        drawRoundRect(ctx, 558, 1148, 362, 168, 34);
+        ctx.fill();
+        ctx.fillStyle = "#065F46";
+        ctx.font = "900 64px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText("🔥 " + bestStreak, 739, 1230);
+        ctx.fillStyle = "#064E3B";
+        ctx.font = "700 30px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText("MELHOR SEQ.", 739, 1280);
+
+        if (highlightVote) {
+          ctx.fillStyle = "#FAF5FF";
+          drawRoundRect(ctx, 160, 1352, 760, 164, 32);
+          ctx.fill();
+          ctx.fillStyle = "#6D28D9";
+          ctx.font = "800 28px system-ui, -apple-system, 'Segoe UI', sans-serif";
+          ctx.fillText(highlightVote.hit ? "VOTO MAIS FORTE" : "ESCOLHA MAIS OUSADA", W / 2, 1408);
+          ctx.fillStyle = "#2E2640";
+          ctx.font = "700 32px system-ui, -apple-system, 'Segoe UI', sans-serif";
+          wrapText(ctx, `"${highlightVote.label}" (${highlightVote.pct}%)`, W / 2, 1462, 690, 40);
+        }
+
+        ctx.fillStyle = "#2E2640";
+        ctx.font = "800 38px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText("Consegue bater meu placar?", W / 2, 1600);
+
+        ctx.fillStyle = "#6D28D9";
+        ctx.font = "700 30px system-ui, -apple-system, 'Segoe UI', sans-serif";
+        ctx.fillText(GAME_SHORT_URL, W / 2, 1770);
+      }
+
+      function getShareText(profile, alignPct) {
+        return `${profile.emoji} Tirei "${profile.title}" no Dilema da Maioria! Fiquei ${alignPct}% alinhado com a galera (${majorityHits}/${deck.length}) e fiz ${score} pts. Será que você pensa igual? Jogue aqui: ${GAME_URL}`;
+      }
+
+      function finishGame() {
+        const alignPct = Math.round((majorityHits / deck.length) * 100);
+        const profile = getProfile(alignPct);
+
+        els.gameScreen.classList.add("hidden");
+        els.resultScreen.classList.remove("hidden");
+        els.resultTitle.textContent = `${profile.emoji} ${profile.title}`;
+        els.resultSubtitle.textContent = `${alignPct}% alinhado com a maioria · ${score} pts`;
+        renderCard(profile, alignPct);
+      }
+
+      function copyFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise((resolve, reject) => {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      els.optA.addEventListener("click", () => vote("A"));
+      els.optB.addEventListener("click", () => vote("B"));
+      els.nextBtn.addEventListener("click", () => {
+        if (index < deck.length - 1) {
+          index++;
+          loadRound();
+        } else {
+          finishGame();
+        }
+      });
+
+      els.shareBtn.addEventListener("click", () => {
+        const alignPct = Math.round((majorityHits / deck.length) * 100);
+        const profile = getProfile(alignPct);
+        const text = getShareText(profile, alignPct);
+
+        els.canvas.toBlob(async (blob) => {
+          try {
+            if (blob && navigator.share) {
+              const file = new File([blob], "dilema-da-maioria.png", { type: "image/png" });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: "Dilema da Maioria", text });
+                return;
+              }
+              await navigator.share({ title: "Dilema da Maioria", text });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+
+          try {
+            await copyFallback(text);
+            showToast("Texto copiado! Pode colar no WhatsApp.");
+          } catch {
+            showToast("Use o botão Baixar Imagem para partilhar.");
+          }
+        }, "image/png");
+      });
+
+      els.downloadBtn.addEventListener("click", () => {
+        const link = document.createElement("a");
+        link.download = "dilema-da-maioria.png";
+        link.href = els.canvas.toDataURL("image/png");
+        link.click();
+        showToast("Card guardado!");
+      });
+
+      els.copyBtn.addEventListener("click", async () => {
+        const alignPct = Math.round((majorityHits / deck.length) * 100);
+        const profile = getProfile(alignPct);
+        const text = getShareText(profile, alignPct);
+        try {
+          await copyFallback(text);
+          showToast("Texto copiado!");
+        } catch {
+          showToast("Não foi possível copiar automaticamente.");
+        }
+      });
+
+      els.restartBtn.addEventListener("click", startGame);
+
+      startGame();
+    })();
+  </script>
+</body>
+</html>
